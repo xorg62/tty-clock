@@ -455,10 +455,12 @@ key_event(void)
 
      switch(c = wgetch(stdscr))
      {
-     case KEY_RESIZE:
-          endwin();
-          init();
-          break;
+      case KEY_RESIZE:
+           endwin();
+           ttyclock.option.center = true;
+           ttyclock.option.rebound = false;
+           init();
+           break;
 
      case KEY_UP:
      case 'k':
@@ -673,8 +675,24 @@ main(int argc, char **argv)
 
      init();
      attron(A_BLINK);
+     int prev_lines = LINES;
+     int prev_cols = COLS;
      while(ttyclock.running)
      {
+          if (LINES != prev_lines || COLS != prev_cols)
+          {
+               prev_lines = LINES;
+               prev_cols = COLS;
+               ttyclock.option.center = true;
+               ttyclock.option.rebound = false;
+               clock_move((LINES / 2 - (ttyclock.geo.h / 2)),
+                          (COLS / 2 - (ttyclock.geo.w / 2)),
+                          ttyclock.geo.w,
+                          ttyclock.geo.h);
+               wrefresh(ttyclock.framewin);
+               wrefresh(ttyclock.datewin);
+           beep();
+          }
           clock_rebound();
           update_hour();
           draw_clock();
